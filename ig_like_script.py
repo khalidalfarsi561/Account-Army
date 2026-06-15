@@ -123,8 +123,23 @@ SESSION_ID = "26380581983%3AvqdF1i92mM29UQ%3A15%3AAYh4wkNDHW3pKkasg3sdqGaVzxlsS4
 CSRF_TOKEN = "5fUmEccvSNMbInGdekW70PEQ8YNCb9y1"
 ACTOR_ID = "17841426339517572" 
 
-TARGET_MEDIA_ID = "3852537549151848720" 
-TARGET_TRACKING_TOKEN = "eyJ2ZXJzaW9uIjo1LCJwYXlsb2FkIjp7ImlzX2FuYWx5dGljc190cmFja2VkIjp0cnVlLCJ1dWlkIjoiZDk2OTNlMGFkMDM0NDAyM2JiOGYzZWNkOWU1MDI1MzczODUyNTM3NTQ5MTUxODQ4NzIwIiwic2VydmVyX3Rva2VuIjoiMTc4MTUxODk1NzI5N3wzODUyNTM3NTQ5MTUxODQ4NzIwfDI2MzgwNTgxOTgzfDc0ODEwMDMzOTQxNWFhMzM1ZDg0ZDlkYmFjMTZmNjk0MDkzMjQ5YTNiYjU1MGQwZjRhNjkyNGEzNjNhNzMxYmUifSwic2lnbmF0dXJlIjoiIn0="
+# ضع رابط الـ Reel مباشرة هنا بدلاً من المعرفات القديمة
+TARGET_REEL_URL = "https://www.instagram.com/reel/C4.../" 
 
-# تشغيل الدالة
-like_instagram_reel(SESSION_ID, CSRF_TOKEN, ACTOR_ID, TARGET_MEDIA_ID, TARGET_TRACKING_TOKEN)
+# كود استخراج سريع ومبسط للـ Terminal
+print("🔍 جاري جلب بيانات المقطع تلقائياً...")
+embed_url = f"{TARGET_REEL_URL.rstrip('/')}/embed/captioned/"
+res = requests.get(embed_url, headers={'user-agent': 'Mozilla/5.0'})
+
+if res.status_code == 200:
+    try:
+        extracted_media_id = res.text.split('"media_id":"')[1].split('"')[0]
+        extracted_tracking_token = res.text.split('"tracking_token":"')[1].split('"')[0] if '"tracking_token":"' in res.text else ""
+        
+        print(f"🎯 تم الاستخراج بنجاح! الـ ID هو: {extracted_media_id}")
+        # تشغيل الدالة بالبيانات المستخرجة تلقائياً
+        like_instagram_reel(SESSION_ID, CSRF_TOKEN, ACTOR_ID, extracted_media_id, extracted_tracking_token)
+    except IndexError:
+        print("❌ فشل استخراج المعرفات، تأكد من أن الرابط صحيح والحساب عام.")
+else:
+    print(f"❌ فشل الاتصال بالرابط، كود الاستجابة: {res.status_code}")
